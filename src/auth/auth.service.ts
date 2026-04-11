@@ -96,4 +96,20 @@ export class AuthService {
       token,
     };
   }
+  async forgetPassword(@Body() body: { email: string }) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: body.email },
+    });
+
+    if (!user) {
+      throw new NotFoundException('user not found please sign up');
+    }
+
+    const token = this.jwtService.sign({ id: user.id }, { expiresIn: '15m' });
+
+    return {
+      message: 'reset code send successfully to your email',
+      token: token,
+    };
+  }
 }

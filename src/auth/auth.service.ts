@@ -1,10 +1,14 @@
 import { Body, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private jwtService: JwtService,
+  ) {}
 
   async signup(
     name: string,
@@ -51,7 +55,19 @@ export class AuthService {
     if (!matchPassword) {
       throw new NotFoundException('Invalid username or password');
     }
-    return { message: 'login successful', user };
+    const token = this.jwtService.sign({ id: user.id });
+
+    return {
+      message: 'login successful',
+      userData: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        nationalID: user.nationalID,
+        mobilePhone: user.mobilePhone,
+      },
+      token,
+    };
   }
   async loginWithEmail(@Body() body: { email: string; password: string }) {
     const user = await this.prisma.user.findUnique({
@@ -66,6 +82,18 @@ export class AuthService {
     if (!matchPassword) {
       throw new NotFoundException('Invalid username or password');
     }
-    return { message: 'login successful', user };
+    const token = this.jwtService.sign({ id: user.id });
+
+    return {
+      message: 'login successful',
+      userData: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        nationalID: user.nationalID,
+        mobilePhone: user.mobilePhone,
+      },
+      token,
+    };
   }
 }

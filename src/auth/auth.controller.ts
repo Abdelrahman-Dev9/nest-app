@@ -1,21 +1,14 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { loginWithEmail, loginWithNationalId } from './dto/login.dto';
+import { signupDto } from './dto/signup.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('signup')
-  signup(
-    @Body()
-    body: {
-      name: string;
-      email: string;
-      password: string;
-      nationalID: string;
-      mobilePhone: string;
-    },
-  ) {
+  signup(@Body() body: signupDto) {
     return this.authService.signup(
       body.name,
       body.email,
@@ -24,14 +17,18 @@ export class AuthController {
       body.mobilePhone,
     );
   }
-  @Post('login')
-  login(
+  @Post('loginWithId')
+  loginWithId(
     @Body()
-    body: {
-      email: string;
-      password: string;
-    },
+    body: loginWithNationalId,
   ) {
-    return this.authService.login(body);
+    return this.authService.loginWithId(body);
+  }
+  @Post('loginWithEmail')
+  loginWithEmail(
+    @Body()
+    body: loginWithEmail,
+  ) {
+    return this.authService.loginWithEmail(body);
   }
 }

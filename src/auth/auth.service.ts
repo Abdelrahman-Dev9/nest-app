@@ -1,5 +1,6 @@
 import { Body, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
@@ -18,13 +19,22 @@ export class AuthService {
     if (user) {
       throw new NotFoundException('user already Exist');
     }
+    const hashedPassword = await bcrypt.hash(password, 10);
     return this.prisma.user.create({
       data: {
         name,
         email,
-        password,
+        password: hashedPassword,
         nationalID,
         mobilePhone,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        nationalID: true,
+        mobilePhone: true,
+        createdAt: true,
       },
     });
   }
@@ -37,8 +47,9 @@ export class AuthService {
     if (!user) {
       throw new NotFoundException('user not found');
     }
-    if (user.password !== body.password) {
-      return null;
+    const matchPassword = await bcrypt.compare(body.password, user.password);
+    if (!matchPassword) {
+      throw new NotFoundException('Invalid username or password');
     }
     return { message: 'login successful', user };
   }
@@ -51,8 +62,9 @@ export class AuthService {
     if (!user) {
       throw new NotFoundException('user not found');
     }
-    if (user.password !== body.password) {
-      return null;
+    const matchPassword = await bcrypt.compare(body.password, user.password);
+    if (!matchPassword) {
+      throw new NotFoundException('Invalid username or password');
     }
     return { message: 'login successful', user };
   }
